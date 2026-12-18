@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MULTIVERSE – THE LAST SENTINEL</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- MAIN MENU -->
+  <div id="mainMenu" class="screen active">
+    <div class="menu-box">
+      <div class="sub-tag">SCI-FI SUPERHERO ACTION • 3D</div>
+      <h1 class="title">MULTIVERSE<br><span>THE LAST SENTINEL</span></h1>
+      <div class="crystal-pill" id="crystalDisplay">⚡ Energy Crystals: 100</div>
+      <div class="menu-grid">
+        <button class="btn primary big" onclick="startStoryOrContinue(false)">▶ START GAME</button>
+        <button class="btn" onclick="startStoryOrContinue(true)">⏯ CONTINUE</button>
+        <button class="btn" onclick="openMenu('chaptersMenu')">📖 STORY MODE</button>
+        <button class="btn" onclick="openMenu('charMenu')">🦸 CHARACTERS</button>
+        <button class="btn" onclick="openMenu('missionsMenu')">🗺️ MISSIONS</button>
+        <button class="btn" onclick="openMenu('settingsMenu')">⚙️ SETTINGS</button>
+        <button class="btn full" onclick="openMenu('aboutMenu')">ℹ️ ABOUT &amp; CONTROLS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARACTERS / COSTUMES / UPGRADES -->
+  <div id="charMenu" class="screen transparent-top">
+    <div class="top-row">
+      <button class="btn small" onclick="openMenu('mainMenu')">◀ Back</button>
+      <div class="crystal-pill" id="charCrystals">⚡ 100</div>
+    </div>
+    <div class="char-card">
+      <div class="char-switch">
+        <button class="btn small" onclick="switchHero(-1)">◀</button>
+        <div>
+          <div id="heroName" class="hero-name">THE SENTINEL</div>
+          <div id="heroRole" class="hero-sub">Cosmic Energy Guardian</div>
+        </div>
+        <button class="btn small" onclick="switchHero(1)">▶</button>
+      </div>
+      <p id="heroDesc" class="hero-desc"></p>
+      <div id="heroPowers" class="powers-tags"></div>
+      <div class="char-actions">
+        <button class="btn small" id="costumeBtn" onclick="cycleCostume()">🎨 Costume</button>
+        <button class="btn small" id="upgradeBtn" onclick="upgradeHero()">⬆ Upgrade (50⚡)</button>
+        <button class="btn primary" id="heroSelectBtn" onclick="selectHero()">Select Hero</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10 STORY CHAPTERS -->
+  <div id="chaptersMenu" class="screen">
+    <div class="panel">
+      <div class="p-head"><h2>📖 Story Mode (10 Chapters)</h2><button class="btn small" onclick="openMenu('mainMenu')">✕</button></div>
+      <div id="chaptersList" class="scroll-list"></div>
+    </div>
+  </div>
+
+  <!-- 5 MAPS / FREE MISSIONS -->
+  <div id="missionsMenu" class="screen">
+    <div class="panel">
+      <div class="p-head"><h2>🗺️ Worlds &amp; Missions</h2><button class="btn small" onclick="openMenu('mainMenu')">✕</button></div>
+      <div id="mapsList" class="scroll-list"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="settingsMenu" class="screen">
+    <div class="panel">
+      <div class="p-head"><h2>⚙️ Settings</h2><button class="btn small" onclick="openMenu('mainMenu')">✕</button></div>
+      <div class="set-row"><span>Graphics</span>
+        <select id="gfxSel" onchange="applySettings()">
+          <option value="high">High (Shadows + Rain)</option>
+          <option value="medium" selected>Medium (Balanced)</option>
+          <option value="low">Low (Max FPS)</option>
+        </select>
+      </div>
+      <div class="set-row"><span>Sound &amp; Music</span><button class="btn small" id="sndBtn" onclick="toggleAudio()">ON</button></div>
+      <div class="set-row"><span>Camera Sensitivity</span>
+        <input type="range" id="sensRange" min="1" max="10" value="5" onchange="applySettings()" />
+      </div>
+      <div class="set-row"><span>Language</span>
+        <select id="langSel" onchange="applySettings()">
+          <option value="en" selected>English</option>
+          <option value="hi">Hinglish / Hindi</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div id="aboutMenu" class="screen">
+    <div class="panel">
+      <div class="p-head"><h2>ℹ️ Multiverse Sentinel</h2><button class="btn small" onclick="openMenu('mainMenu')">✕</button></div>
+      <p class="about-txt">
+        An original 3D sci-fi superhero action game. Control <b>The Sentinel</b> and 4 allied heroes to stop <b>The Architect</b> from destroying the multiverse!<br><br>
+        <b>Mobile Controls:</b> Use Left Joystick to move. Drag upper-right screen to rotate camera. Tap Attack, Blast, Shield, Dash, Jump (double-tap Super Jump), and Ultimate!
+      </p>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="bars-box">
+        <div class="hud-hero" id="hudHeroName">THE SENTINEL</div>
+        <div class="bar-wrap"><div id="hpBar" class="hp-fill"></div></div>
+        <div class="bar-wrap small"><div id="enBar" class="en-fill"></div></div>
+      </div>
+      <div class="obj-box">
+        <div id="objText">Defeat Enemies</div>
+        <div id="bossBarWrap" class="boss-wrap hidden">
+          <div id="bossName">THE ARCHITECT</div>
+          <div class="bar-wrap"><div id="bossBar" class="boss-fill"></div></div>
+        </div>
+      </div>
+      <div class="right-hud">
+        <canvas id="minimap" width="68" height="68"></canvas>
+        <button class="btn small" onclick="togglePause()">⏸</button>
+      </div>
+    </div>
+
+    <div id="storyBox" class="story-banner hidden"></div>
+
+    <div class="controls-layer">
+      <div id="joyBase" class="joy-base"><div id="joyKnob" class="joy-knob"></div></div>
+      <div class="action-pad">
+        <button class="abtn ult" id="btnUlt">ULT ⚡</button>
+        <button class="abtn shield" id="btnShield">SHIELD</button>
+        <button class="abtn dash" id="btnDash">DASH</button>
+        <button class="abtn blast" id="btnBlast">BLAST</button>
+        <button class="abtn jump" id="btnJump">JUMP</button>
+        <button class="abtn atk" id="btnAtk">ATTACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE / RESULT MODALS -->
+  <div id="pauseMenu" class="screen">
+    <div class="panel small-p">
+      <h2>⏸ Paused</h2>
+      <button class="btn primary full" onclick="togglePause()">▶ Resume</button>
+      <button class="btn full" onclick="restartMission()">🔄 Restart Mission</button>
+      <button class="btn full" onclick="quitToMenu()">🏠 Main Menu</button>
+    </div>
+  </div>
+
+  <div id="endMenu" class="screen">
+    <div class="panel small-p">
+      <h2 id="endTitle">MISSION COMPLETE!</h2>
+      <p id="endDesc" class="about-txt"></p>
+      <button class="btn primary full" id="nextChapBtn" onclick="nextChapter()">Next Chapter ▶</button>
+      <button class="btn full" onclick="restartMission()">🔄 Replay</button>
+      <button class="btn full" onclick="quitToMenu()">🏠 Main Menu</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="sfx.js"></script>
+  <script src="heroes.js"></script>
+  <script src="world.js"></script>
+  <script src="game.js"></script>
+</body>
+  </html>
